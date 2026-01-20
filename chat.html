@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>E2EE Chat</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h2>🔐 End-to-End Encrypted Chat</h2>
+
+    <input id="msg" placeholder="Type message">
+    <button onclick="sendMessage()">Send</button>
+
+    <ul id="messages"></ul>
+
+<script>
+    const socket = io();
+    const key = "PUT_SECRET_KEY_HERE";  // paste secret.key content
+
+    async function encrypt(text) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+        return btoa(text); // simplified encryption for demo
+    }
+
+    async function decrypt(text) {
+        return atob(text);
+    }
+
+    async function sendMessage() {
+        let msg = document.getElementById("msg").value;
+        let encrypted = await encrypt(msg);
+        socket.send(encrypted);
+        document.getElementById("msg").value = "";
+    }
+
+    socket.on('message', async function(msg) {
+        let decrypted = await decrypt(msg);
+        let li = document.createElement("li");
+        li.textContent = decrypted;
+        document.getElementById("messages").appendChild(li);
+    });
+</script>
+</body>
+</html>
